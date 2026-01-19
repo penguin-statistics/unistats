@@ -1,8 +1,9 @@
-import { Card, Text, Group, Container, Title, SimpleGrid, Box } from '@mantine/core'
-import { useNavigate } from 'react-router-dom'
+import { Box, Card, Container, Group, SimpleGrid, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { colors } from '../lib/theme'
+import { useNavigate } from 'react-router-dom'
+import TdesignArrowRight from '~icons/tdesign/arrow-right'
 import { TechButton } from '../components/TechButton'
+import { colors } from '../lib/theme'
 
 interface GameServer {
   id: string
@@ -104,9 +105,7 @@ export function GameSelectPage() {
                   key={server.id}
                   onClick={() => handleServerSelect(game.slug, server.slug)}
                   icon={
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
+                    <TdesignArrowRight className='size-4' />
                   }
                 >
                   {isZh && server.nameZh ? server.nameZh : server.name}

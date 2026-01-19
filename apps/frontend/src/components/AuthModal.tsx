@@ -1,18 +1,21 @@
 import {
-  Modal,
-  Tabs,
-  TextInput,
-  PasswordInput,
-  Button,
-  Stack,
-  Text,
-  Divider,
   Box,
+  Button,
+  Divider,
+  Modal,
+  PasswordInput,
+  Stack,
+  Tabs,
+  Text,
+  TextInput,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
+import TdesignLogin from '~icons/tdesign/login'
+import TdesignUserPassword from '~icons/tdesign/user-password'
 import { authClient } from '../lib/auth-client'
 import { colors } from '../lib/theme'
+import { TechButton } from './TechButton'
 
 function isPasskeySupported(): boolean {
   return typeof window !== 'undefined' &&
@@ -29,55 +32,25 @@ export function AuthModal({ opened, onClose }: AuthModalProps) {
     <Modal
       opened={opened}
       onClose={onClose}
-      title="// AUTHENTICATION"
-      size="sm"
-      styles={{
-        header: {
-          backgroundColor: colors.techGrayDark,
-          borderBottom: `1px solid ${colors.separatorGray}`,
-        },
-        title: {
-          color: colors.inverseInk,
-          fontWeight: 700,
-          fontSize: 14,
-          letterSpacing: '0.05em',
-        },
-        close: {
-          color: colors.inverseInk,
-        },
-        content: {
-          backgroundColor: colors.techGrayDark,
-        },
-        body: {
-          backgroundColor: colors.techGrayDark,
-        },
-      }}
+      title="Authentication"
+      size="md"
+      centered
     >
       <Tabs
         defaultValue="signin"
-        styles={{
-          list: {
-            borderBottomColor: colors.separatorGray,
-          },
-          tab: {
-            color: colors.secondaryLabel,
-            '&[data-active]': {
-              color: colors.inverseInk,
-              borderBottomColor: colors.electricYellow,
-            },
-          },
-        }}
+        variant="outline"
+        color="electricYellow" 
       >
-        <Tabs.List>
+        <Tabs.List grow>
           <Tabs.Tab value="signin">Sign In</Tabs.Tab>
-          <Tabs.Tab value="signup">Sign Up</Tabs.Tab>
+          <Tabs.Tab value="signup">Register</Tabs.Tab>
         </Tabs.List>
 
-        <Tabs.Panel value="signin" pt="md">
+        <Tabs.Panel value="signin" pt="lg">
           <SignInForm onSuccess={onClose} />
         </Tabs.Panel>
 
-        <Tabs.Panel value="signup" pt="md">
+        <Tabs.Panel value="signup" pt="lg">
           <SignUpForm onSuccess={onClose} />
         </Tabs.Panel>
       </Tabs>
@@ -128,15 +101,7 @@ function SignInForm({ onSuccess }: { onSuccess: () => void }) {
     }
   }
 
-  const handleAnonymousSignIn = async () => {
-    setLoading(true)
-    try {
-      await authClient.signIn.anonymous()
-      onSuccess()
-    } finally {
-      setLoading(false)
-    }
-  }
+
 
   const handlePasskeySignIn = async () => {
     setLoading(true)
@@ -172,20 +137,12 @@ function SignInForm({ onSuccess }: { onSuccess: () => void }) {
     <Stack>
       {passkeySupported && (
         <>
-          <Button
-            onClick={handlePasskeySignIn}
-            disabled={loading}
-            styles={{
-              root: {
-                backgroundColor: colors.electricYellow,
-                color: colors.primaryInk,
-                borderRadius: 999,
-                '&:hover': { backgroundColor: '#E0D324' },
-              },
-            }}
-          >
+          <TechButton onClick={handlePasskeySignIn} loading={loading} disabled={loading} icon={
+            <TdesignUserPassword className='size-4' />
+          }>
             Sign in with Passkey
-          </Button>
+          </TechButton>
+
           <Divider label="or" labelPosition="center" styles={{ label: { color: colors.secondaryLabel } }} />
         </>
       )}
@@ -215,20 +172,10 @@ function SignInForm({ onSuccess }: { onSuccess: () => void }) {
               {error}
             </Text>
           )}
-          <Button
-            type="submit"
-            loading={loading}
-            styles={{
-              root: {
-                backgroundColor: colors.electricYellow,
-                color: colors.primaryInk,
-                borderRadius: 999,
-                '&:hover': { backgroundColor: '#E0D324' },
-              },
-            }}
-          >
+          <TechButton onClick={form.onSubmit(handleSubmit)} loading={loading} disabled={loading} icon={
+            <TdesignLogin className='size-4' />}>
             Sign In
-          </Button>
+          </TechButton>
         </Stack>
       </form>
 
@@ -263,22 +210,6 @@ function SignInForm({ onSuccess }: { onSuccess: () => void }) {
         }}
       >
         Continue with GitHub
-      </Button>
-
-      <Divider label="or" labelPosition="center" styles={{ label: { color: colors.secondaryLabel } }} />
-
-      <Button
-        variant="subtle"
-        onClick={handleAnonymousSignIn}
-        disabled={loading}
-        styles={{
-          root: {
-            color: colors.secondaryLabel,
-            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.05)', color: colors.inverseInk },
-          },
-        }}
-      >
-        Continue Anonymously
       </Button>
     </Stack>
   )

@@ -1,10 +1,10 @@
-import { Avatar, Button, UnstyledButton, Menu, Text, Group, Loader } from '@mantine/core'
+import { Avatar, Button, Group, Loader, Menu, Text, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { useSession, signOut, authClient } from '../lib/auth-client'
+import { signOut, useSession } from '../lib/auth-client'
+import { colors } from '../lib/theme'
 import { AccountManagementModal } from './AccountManagementModal'
 import { AnonymousUpgradeModal } from './AnonymousUpgradeModal'
 import { AuthModal } from './AuthModal'
-import { colors } from '../lib/theme'
 
 export function UserButton() {
   const { data: session, isPending } = useSession()
