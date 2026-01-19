@@ -1,6 +1,7 @@
-import { Card, Text, Group, Badge, Container, Title, SimpleGrid } from '@mantine/core'
+import { Card, Text, Group, Container, Title, SimpleGrid, Box, UnstyledButton } from '@mantine/core'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { colors } from '../lib/theme'
 
 interface GameServer {
   id: string
@@ -41,28 +42,79 @@ export function GameSelectPage() {
 
   return (
     <Container size="md" py="xl">
-      <Title order={1} mb="xl">Select Game</Title>
+      {/* Tech-deco header */}
+      <Group gap="sm" mb="xs">
+        <Box style={{ width: 4, height: 32, backgroundColor: colors.electricYellow }} />
+        <Title order={1} c={colors.primaryInk} fw={700}>Select Game</Title>
+      </Group>
+      <Text size="xs" c={colors.secondaryLabel} tt="uppercase" mb="xl" style={{ letterSpacing: '0.1em' }}>
+        //REF:GAME-SELECT-01
+      </Text>
+
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
         {games.map((game) => (
-          <Card key={game.id} shadow="sm" padding="lg" withBorder>
-            <Title order={3} mb="xs">
+          <Card
+            key={game.id}
+            padding="lg"
+            style={{
+              backgroundColor: colors.techGrayLight,
+              border: `1px solid ${colors.separatorGray}`,
+              position: 'relative',
+              overflow: 'hidden',
+            }}
+          >
+            {/* Decorative crosshair */}
+            <Box
+              style={{
+                position: 'absolute',
+                top: 12,
+                right: 12,
+                width: 16,
+                height: 16,
+                opacity: 0.3,
+              }}
+            >
+              <Box style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: 1, backgroundColor: colors.primaryInk }} />
+              <Box style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, backgroundColor: colors.primaryInk }} />
+            </Box>
+
+            {/* Decorative tech label */}
+            <Text size="xs" c={colors.secondaryLabel} tt="uppercase" mb="xs" style={{ letterSpacing: '0.05em' }}>
+              {game.slug.toUpperCase()}
+            </Text>
+
+            <Title order={3} mb="xs" c={colors.primaryInk} fw={700}>
               {isZh && game.nameZh ? game.nameZh : game.name}
             </Title>
             {isZh && game.nameZh && (
-              <Text size="sm" c="dimmed" mb="md">{game.name}</Text>
+              <Text size="sm" c={colors.secondaryLabel} mb="md">{game.name}</Text>
             )}
-            <Group gap="xs">
+
+            {/* Separator line */}
+            <Box style={{ height: 1, backgroundColor: colors.separatorGray, marginBottom: 16 }} />
+
+            <Text size="xs" c={colors.secondaryLabel} tt="uppercase" mb="sm" fw={600}>
+              Select Server
+            </Text>
+
+            <Group gap="sm">
               {game.servers.map((server) => (
-                <Badge
+                <UnstyledButton
                   key={server.id}
-                  variant="light"
-                  color="yellow"
-                  size="lg"
-                  style={{ cursor: 'pointer' }}
                   onClick={() => handleServerSelect(game.slug, server.slug)}
+                  style={{
+                    padding: '8px 20px',
+                    backgroundColor: colors.electricYellow,
+                    borderRadius: 999,
+                    border: `2px solid ${colors.electricYellow}`,
+                    boxShadow: `0 0 0 1px rgba(247, 233, 41, 0.3)`,
+                    transition: 'all 150ms ease',
+                  }}
                 >
-                  {isZh && server.nameZh ? server.nameZh : server.name}
-                </Badge>
+                  <Text size="sm" fw={600} c={colors.primaryInk}>
+                    {isZh && server.nameZh ? server.nameZh : server.name}
+                  </Text>
+                </UnstyledButton>
               ))}
             </Group>
           </Card>
