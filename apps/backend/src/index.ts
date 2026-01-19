@@ -2,9 +2,14 @@ import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
+import {
+  RequestHeadersPlugin,
+  ResponseHeadersPlugin,
+} from "@orpc/server/plugins";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
 import { auth } from "./auth";
+import { config } from "./config";
 import { router } from "./router";
 
 const app = new Hono();
@@ -12,7 +17,15 @@ const app = new Hono();
 app.use(
   "*",
   cors({
-    origin: ["http://localhost:5173"],
+    origin: (origin) => {
+      const url = new URL(origin);
+      const shouldAllow =
+        url.hostname === "localhost" || url.hostname === "127.0.0.1";
+      if (shouldAllow) {
+        return url.origin;
+      }
+      return null;
+    },
     credentials: true,
   }),
 );
@@ -22,6 +35,10 @@ app.on(["GET", "POST"], "/api/auth/**", (c) => {
 });
 
 const openapiHandler = new OpenAPIHandler(router, {
+  plugins: [new RequestHeadersPlugin(), new ResponseHeadersPlugin()],
+});
+
+const docsHandler = new OpenAPIHandler(router, {
   plugins: [
     new OpenAPIReferencePlugin({
       docsProvider: "scalar",
@@ -46,15 +63,23 @@ app.all("/api/*", async (c) => {
   return matched ? response : new Response("Not found", { status: 404 });
 });
 
+app.all("/docs/*", async (c) => {
+  const { matched, response } = await docsHandler.handle(c.req.raw, {
+    prefix: "/docs",
+    context: {},
+  });
+  return matched ? response : new Response("Not found", { status: 404 });
+});
+
+app.get("/docs", (c) => c.redirect("/docs/reference"));
+
 app.get("/", (c) => {
   return c.json({ message: "Penguin Unistats API" });
 });
 
-const port = Number(process.env["PORT"]) || 3000;
-
-console.log(`Server running on http://localhost:${port}`);
+console.log(`Server running on http://localhost:${config.port}`);
 
 serve({
   fetch: app.fetch,
-  port,
+  port: config.port,
 });

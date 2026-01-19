@@ -12,15 +12,19 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@better-auth/passkey": "^1.4.15",
+    "@clickhouse/client": "^1.16.0",
     "@hono/node-server": "^1.19.9",
     "@orpc/client": "^1.13.4",
     "@orpc/openapi": "^1.13.4",
     "@orpc/server": "^1.13.4",
     "@orpc/zod": "^1.13.4",
     "better-auth": "^1.4.15",
+    "dotenv": "^17.2.3",
     "drizzle-orm": "^0.45.1",
     "hono": "^4.11.4",
-    "postgres": "^3.4.8"
+    "postgres": "^3.4.8",
+    "zod": "^4.3.5"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
