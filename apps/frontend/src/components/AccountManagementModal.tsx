@@ -21,12 +21,20 @@ interface AccountManagementModalProps {
   onClose: () => void
 }
 
+function isPasskeySupported(): boolean {
+  return typeof window !== 'undefined' &&
+    typeof window.PublicKeyCredential !== 'undefined'
+}
+
 export function AccountManagementModal({ opened, onClose }: AccountManagementModalProps) {
+  const passkeySupported = isPasskeySupported()
+
   return (
     <Modal opened={opened} onClose={onClose} title="Account Settings" size="lg">
       <Tabs defaultValue="password">
         <Tabs.List>
           <Tabs.Tab value="password">Password</Tabs.Tab>
+          {passkeySupported && <Tabs.Tab value="passkeys">Passkeys</Tabs.Tab>}
           <Tabs.Tab value="connections">Connections</Tabs.Tab>
           <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
         </Tabs.List>
@@ -34,6 +42,12 @@ export function AccountManagementModal({ opened, onClose }: AccountManagementMod
         <Tabs.Panel value="password" pt="md">
           <PasswordSection />
         </Tabs.Panel>
+
+        {passkeySupported && (
+          <Tabs.Panel value="passkeys" pt="md">
+            <PasskeysSection />
+          </Tabs.Panel>
+        )}
 
         <Tabs.Panel value="connections" pt="md">
           <ConnectionsSection />
@@ -110,6 +124,120 @@ function PasswordSection() {
         </Button>
       </Stack>
     </form>
+  )
+}
+
+function PasskeysSection() {
+  const [passkeys, setPasskeys] = useState<Array<{
+    id: string
+    name: string | null
+    createdAt: Date | null
+  }>>([])
+  const [loading, setLoading] = useState(true)
+  const [adding, setAdding] = useState(false)
+  const [deleting, setDeleting] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadPasskeys = async () => {
+    setLoading(true)
+    try {
+      const result = await authClient.passkey.listUserPasskeys()
+      if (result?.data) {
+        setPasskeys(result.data)
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleAddPasskey = async () => {
+    setAdding(true)
+    setError(null)
+    try {
+      const result = await authClient.passkey.addPasskey()
+      if (result?.error) {
+        setError(result.error.message || 'Failed to add passkey')
+      } else {
+        await loadPasskeys()
+      }
+    } catch (err) {
+      setError('Passkey registration failed or was cancelled')
+    } finally {
+      setAdding(false)
+    }
+  }
+
+  const handleDeletePasskey = async (passkeyId: string) => {
+    setDeleting(passkeyId)
+    try {
+      await authClient.passkey.deletePasskey({ id: passkeyId })
+      setPasskeys((prev) => prev.filter((p) => p.id !== passkeyId))
+    } finally {
+      setDeleting(null)
+    }
+  }
+
+  // Load passkeys on mount
+  useState(() => {
+    loadPasskeys()
+  })
+
+  if (loading) {
+    return <Text>Loading passkeys...</Text>
+  }
+
+  return (
+    <Stack>
+      <Group justify="space-between">
+        <Text size="sm" c="dimmed">
+          Passkeys provide secure, passwordless sign-in using your device's biometrics or security key.
+        </Text>
+        <Button
+          variant="filled"
+          size="xs"
+          loading={adding}
+          onClick={handleAddPasskey}
+        >
+          Add Passkey
+        </Button>
+      </Group>
+      {error && (
+        <Text c="red" size="sm">
+          {error}
+        </Text>
+      )}
+      <Divider />
+      {passkeys.map((passkey) => (
+        <Card key={passkey.id} withBorder padding="sm">
+          <Group justify="space-between">
+            <Stack gap={4}>
+              <Text size="sm" fw={500}>
+                {passkey.name || 'Unnamed Passkey'}
+              </Text>
+              <Text size="xs" c="dimmed">
+                Added: {passkey.createdAt
+                  ? new Date(passkey.createdAt).toLocaleDateString()
+                  : 'Unknown'}
+              </Text>
+            </Stack>
+            <Button
+              variant="outline"
+              color="red"
+              size="xs"
+              loading={deleting === passkey.id}
+              onClick={() => handleDeletePasskey(passkey.id)}
+            >
+              Remove
+            </Button>
+          </Group>
+        </Card>
+      ))}
+      {passkeys.length === 0 && (
+        <Text c="dimmed" ta="center">
+          No passkeys registered. Add one for faster, more secure sign-in.
+        </Text>
+      )}
+    </Stack>
   )
 }
 

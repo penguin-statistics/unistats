@@ -7,10 +7,16 @@ import {
   Stack,
   Text,
   Divider,
+  Alert,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
 import { authClient } from '../lib/auth-client'
+
+function isPasskeySupported(): boolean {
+  return typeof window !== 'undefined' &&
+    typeof window.PublicKeyCredential !== 'undefined'
+}
 
 interface AuthModalProps {
   opened: boolean
@@ -91,8 +97,40 @@ function SignInForm({ onSuccess }: { onSuccess: () => void }) {
     }
   }
 
+  const handlePasskeySignIn = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const result = await authClient.signIn.passkey()
+      if (result?.error) {
+        setError(result.error.message || 'Passkey sign in failed')
+      } else {
+        onSuccess()
+      }
+    } catch (err) {
+      setError('Passkey sign in failed or was cancelled')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const passkeySupported = isPasskeySupported()
+
   return (
     <Stack>
+      {passkeySupported && (
+        <>
+          <Button
+            variant="filled"
+            onClick={handlePasskeySignIn}
+            disabled={loading}
+          >
+            Sign in with Passkey
+          </Button>
+          <Divider label="or" labelPosition="center" />
+        </>
+      )}
+
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack>
           <TextInput
@@ -151,6 +189,7 @@ function SignInForm({ onSuccess }: { onSuccess: () => void }) {
 function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [signedUp, setSignedUp] = useState(false)
 
   const form = useForm({
     initialValues: {
@@ -181,13 +220,67 @@ function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
       if (result.error) {
         setError(result.error.message || 'Failed to sign up')
       } else {
-        onSuccess()
+        setSignedUp(true)
       }
     } catch (err) {
       setError('Failed to sign up')
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleRegisterPasskey = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const result = await authClient.passkey.addPasskey()
+      if (result?.error) {
+        setError(result.error.message || 'Failed to register passkey')
+      } else {
+        onSuccess()
+      }
+    } catch (err) {
+      setError('Passkey registration failed or was cancelled')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const passkeySupported = isPasskeySupported()
+
+  if (signedUp) {
+    return (
+      <Stack>
+        <Alert color="green" title="Account created!">
+          Your account has been created successfully.
+        </Alert>
+
+        {passkeySupported && (
+          <>
+            <Text size="sm">
+              Would you like to set up a passkey for faster sign-in next time?
+            </Text>
+            <Button
+              variant="filled"
+              onClick={handleRegisterPasskey}
+              loading={loading}
+            >
+              Set up Passkey
+            </Button>
+          </>
+        )}
+
+        {error && (
+          <Text c="red" size="sm">
+            {error}
+          </Text>
+        )}
+
+        <Button variant="subtle" onClick={onSuccess}>
+          {passkeySupported ? 'Skip for now' : 'Continue'}
+        </Button>
+      </Stack>
+    )
   }
 
   return (

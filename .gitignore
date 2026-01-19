@@ -9,3 +9,4 @@ dist/
 
 # Vite
 *.local
+.playwright-mcp/
