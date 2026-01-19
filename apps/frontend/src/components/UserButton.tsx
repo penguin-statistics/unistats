@@ -1,4 +1,4 @@
-import { Avatar, UnstyledButton, Menu, Text, Group, Loader, Box } from '@mantine/core'
+import { Avatar, Button, UnstyledButton, Menu, Text, Group, Loader } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSession, signOut, authClient } from '../lib/auth-client'
 import { AccountManagementModal } from './AccountManagementModal'
@@ -19,19 +19,9 @@ export function UserButton() {
   if (!session?.user) {
     return (
       <>
-        <UnstyledButton
-          onClick={authModalHandlers.open}
-          style={{
-            padding: '6px 16px',
-            backgroundColor: colors.electricYellow,
-            borderRadius: 999,
-            transition: 'all 150ms ease',
-          }}
-        >
-          <Group gap="xs">
-            <Text size="sm" fw={600} c={colors.primaryInk}>Sign In</Text>
-          </Group>
-        </UnstyledButton>
+        <Button size="sm" onClick={authModalHandlers.open}>
+          Sign In
+        </Button>
         <AuthModal opened={authModalOpened} onClose={authModalHandlers.close} />
       </>
     )

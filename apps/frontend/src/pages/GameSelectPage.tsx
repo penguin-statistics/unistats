@@ -1,7 +1,8 @@
-import { Card, Text, Group, Container, Title, SimpleGrid, Box, UnstyledButton } from '@mantine/core'
+import { Card, Text, Group, Container, Title, SimpleGrid, Box } from '@mantine/core'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { colors } from '../lib/theme'
+import { TechButton } from '../components/TechButton'
 
 interface GameServer {
   id: string
@@ -97,24 +98,19 @@ export function GameSelectPage() {
               Select Server
             </Text>
 
-            <Group gap="sm">
+            <Group gap="md">
               {game.servers.map((server) => (
-                <UnstyledButton
+                <TechButton
                   key={server.id}
                   onClick={() => handleServerSelect(game.slug, server.slug)}
-                  style={{
-                    padding: '8px 20px',
-                    backgroundColor: colors.electricYellow,
-                    borderRadius: 999,
-                    border: `2px solid ${colors.electricYellow}`,
-                    boxShadow: `0 0 0 1px rgba(247, 233, 41, 0.3)`,
-                    transition: 'all 150ms ease',
-                  }}
+                  icon={
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  }
                 >
-                  <Text size="sm" fw={600} c={colors.primaryInk}>
-                    {isZh && server.nameZh ? server.nameZh : server.name}
-                  </Text>
-                </UnstyledButton>
+                  {isZh && server.nameZh ? server.nameZh : server.name}
+                </TechButton>
               ))}
             </Group>
           </Card>

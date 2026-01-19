@@ -107,7 +107,52 @@ Icons and graphics are flat, geometric, and 2D.
 
 ---
 
-## 6. Layout & Spacing
+## 6. Tailwind CSS Usage
+
+This project uses **Tailwind CSS v4** for styling. Custom theme colors are defined in `apps/frontend/src/index.css`.
+
+### Custom Colors
+
+Use these Tailwind color utilities for the design system:
+
+| Tailwind Class | CSS Variable | Usage |
+| :--- | :--- | :--- |
+| `bg-tech-gray-light` | `--color-tech-gray-light` | Main canvas, card backgrounds |
+| `bg-tech-gray-dark` | `--color-tech-gray-dark` | Modals, navigation, overlays |
+| `text-primary-ink` | `--color-primary-ink` | Main text on light backgrounds |
+| `text-secondary-label` | `--color-secondary-label` | Sub-labels, inactive states |
+| `text-inverse-ink` | `--color-inverse-ink` | Text on dark/yellow backgrounds |
+| `bg-electric-yellow` | `--color-electric-yellow` | Primary action buttons, highlights |
+| `hover:bg-electric-yellow-hover` | `--color-electric-yellow-hover` | Button hover states |
+| `bg-growth-green` | `--color-growth-green` | Success states, positive changes |
+| `border-separator-gray` | `--color-separator-gray` | Dividers, borders |
+| `text-error` | `--color-error` | Error messages |
+
+### Styling Guidelines
+
+1. **Prefer Tailwind classes over inline styles** - Use utility classes for all styling
+2. **Use custom colors** - Always use the design system colors via Tailwind utilities
+3. **Mantine + Tailwind** - Use Mantine for complex components (Modal, Menu, Tabs), apply Tailwind for layout and simple styling
+4. **Common patterns:**
+   ```tsx
+   // Stadium button shape
+   className="rounded-full"
+
+   // Tech-deco reference codes
+   className="text-xs text-secondary-label uppercase tracking-wider"
+
+   // Yellow accent bar
+   className="w-1 h-8 bg-electric-yellow"
+
+   // Card with separator border
+   className="bg-tech-gray-light border border-separator-gray"
+   ```
+
+5. **Responsive design** - Use Tailwind breakpoint prefixes: `sm:`, `md:`, `lg:`
+
+---
+
+## 7. Layout & Spacing
 
 *   **Grid:** The design relies on a strict grid structure (likely 8pt base).
 *   **Alignment:**

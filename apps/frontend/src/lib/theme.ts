@@ -10,74 +10,87 @@ import {
   Paper,
   TextInput,
   PasswordInput,
-} from '@mantine/core'
+} from "@mantine/core";
 
 // Design System Colors
 const colors = {
   // Backgrounds
-  techGrayLight: '#EBEBEB',
-  techGrayDark: '#222222',
+  techGrayLight: "#EBEBEB",
+  techGrayDark: "#222222",
 
   // Text & Icons
-  primaryInk: '#2A2A2A',
-  secondaryLabel: '#888888',
-  inverseInk: '#FFFFFF',
+  primaryInk: "#2A2A2A",
+  secondaryLabel: "#888888",
+  inverseInk: "#FFFFFF",
 
   // Accents
-  electricYellow: '#F7E929',
-  growthGreen: '#A8E03F',
+  electricYellow: "#F7E929",
+  growthGreen: "#A8E03F",
 
   // Utility
-  separatorGray: '#CCCCCC',
-}
+  separatorGray: "#CCCCCC",
+};
 
 // Color tuple type for Mantine
-type ColorTuple = readonly [string, string, string, string, string, string, string, string, string, string]
+type ColorTuple = readonly [
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+];
 
 // Custom yellow palette for Mantine
 const electricYellow: ColorTuple = [
-  '#FFFEF0',
-  '#FFFCDB',
-  '#FFF9B8',
-  '#FFF590',
-  '#FBF05A',
-  '#F7E929', // primary - index 5
-  '#E0D324',
-  '#C4B91E',
-  '#A89E19',
-  '#8C8414',
-] as const
+  "#FFFEF0",
+  "#FFFCDB",
+  "#FFF9B8",
+  "#FFF590",
+  "#FBF05A",
+  "#F7E929", // primary - index 5
+  "#E0D324",
+  "#C4B91E",
+  "#A89E19",
+  "#8C8414",
+] as const;
 
 // Custom gray palette matching design system
 const techGray: ColorTuple = [
-  '#FFFFFF',
-  '#F5F5F5',
-  '#EBEBEB', // light background - index 2
-  '#CCCCCC', // separator - index 3
-  '#999999',
-  '#888888', // secondary label - index 5
-  '#666666',
-  '#444444',
-  '#333333', // dark background - index 8
-  '#222222', // darkest - index 9
-] as const
+  "#FFFFFF",
+  "#F5F5F5",
+  "#EBEBEB", // light background - index 2
+  "#CCCCCC", // separator - index 3
+  "#999999",
+  "#888888", // secondary label - index 5
+  "#666666",
+  "#444444",
+  "#333333", // dark background - index 8
+  "#222222", // darkest - index 9
+] as const;
 
 export const theme = createTheme({
   // Color configuration
-  primaryColor: 'electricYellow',
+  primaryColor: "electricYellow",
   colors: {
     electricYellow,
     techGray,
   },
 
   // No rounded corners - geometric brutalism
-  defaultRadius: 0,
+  defaultRadius: "xs",
 
   // Typography - clean, modern, neo-grotesque sans-serif
-  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", sans-serif',
+  fontFamily:
+    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", sans-serif',
   headings: {
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", sans-serif',
-    fontWeight: '700',
+    fontFamily:
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", sans-serif',
+    fontWeight: "700",
   },
 
   // Spacing based on 8pt grid
@@ -101,50 +114,51 @@ export const theme = createTheme({
       },
       styles: (theme, props) => {
         // Stadium shape for primary buttons (fully rounded ends)
-        const isStadium = props.variant === 'filled' || props.variant === undefined
+        const isStadium =
+          props.variant === "filled" || props.variant === undefined;
 
         return {
           root: {
             borderRadius: isStadium ? rem(999) : rem(4),
             fontWeight: 600,
-            transition: 'all 150ms ease',
+            transition: "all 150ms ease",
           },
-        }
+        };
       },
       vars: (theme, props) => {
-        if (props.variant === 'filled' || props.variant === undefined) {
+        if (props.variant === "filled" || props.variant === undefined) {
           return {
             root: {
-              '--button-color': colors.primaryInk,
-              '--button-hover': '#E0D324',
+              "--button-color": colors.primaryInk,
+              "--button-hover": "#E0D324",
             },
-          }
+          };
         }
-        if (props.variant === 'outline') {
+        if (props.variant === "outline") {
           return {
             root: {
-              '--button-bd': `1px solid ${colors.separatorGray}`,
-              '--button-color': colors.primaryInk,
-              '--button-bg': colors.techGrayLight,
-              '--button-hover': '#E5E5E5',
+              "--button-bd": `1px solid ${colors.separatorGray}`,
+              "--button-color": colors.primaryInk,
+              "--button-bg": colors.techGrayLight,
+              "--button-hover": "#E5E5E5",
             },
-          }
+          };
         }
-        if (props.variant === 'subtle') {
+        if (props.variant === "subtle") {
           return {
             root: {
-              '--button-color': colors.secondaryLabel,
-              '--button-hover': colors.techGrayLight,
+              "--button-color": colors.secondaryLabel,
+              "--button-hover": colors.techGrayLight,
             },
-          }
+          };
         }
-        return { root: {} }
+        return { root: {} };
       },
     }),
 
     Card: Card.extend({
       defaultProps: {
-        padding: 'md',
+        padding: "md",
         withBorder: true,
       },
       styles: {
@@ -178,8 +192,8 @@ export const theme = createTheme({
         },
         close: {
           color: colors.inverseInk,
-          '&:hover': {
-            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          "&:hover": {
+            backgroundColor: "rgba(255, 255, 255, 0.1)",
           },
         },
         content: {
@@ -201,14 +215,14 @@ export const theme = createTheme({
         tab: {
           fontWeight: 600,
           color: colors.secondaryLabel,
-          borderBottom: '2px solid transparent',
-          '&[data-active]': {
+          borderBottom: "2px solid transparent",
+          "&[data-active]": {
             color: colors.primaryInk,
             borderBottomColor: colors.electricYellow,
-            backgroundColor: 'transparent',
+            backgroundColor: "transparent",
           },
-          '&:hover': {
-            backgroundColor: 'transparent',
+          "&:hover": {
+            backgroundColor: "transparent",
             color: colors.primaryInk,
           },
         },
@@ -219,8 +233,8 @@ export const theme = createTheme({
       styles: (theme, props) => ({
         root: {
           fontWeight: 600,
-          textTransform: 'uppercase',
-          letterSpacing: '0.05em',
+          textTransform: "uppercase",
+          letterSpacing: "0.05em",
         },
       }),
     }),
@@ -236,13 +250,13 @@ export const theme = createTheme({
     TextInput: TextInput.extend({
       styles: {
         input: {
-          backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          backgroundColor: "rgba(255, 255, 255, 0.1)",
           borderColor: colors.separatorGray,
           color: colors.inverseInk,
-          '&::placeholder': {
+          "&::placeholder": {
             color: colors.secondaryLabel,
           },
-          '&:focus': {
+          "&:focus": {
             borderColor: colors.electricYellow,
           },
         },
@@ -256,16 +270,16 @@ export const theme = createTheme({
     PasswordInput: PasswordInput.extend({
       styles: {
         input: {
-          backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          backgroundColor: "rgba(255, 255, 255, 0.1)",
           borderColor: colors.separatorGray,
           color: colors.inverseInk,
-          '&:focus-within': {
+          "&:focus-within": {
             borderColor: colors.electricYellow,
           },
         },
         innerInput: {
           color: colors.inverseInk,
-          '&::placeholder': {
+          "&::placeholder": {
             color: colors.secondaryLabel,
           },
         },
@@ -275,15 +289,15 @@ export const theme = createTheme({
         },
         visibilityToggle: {
           color: colors.secondaryLabel,
-          '&:hover': {
-            backgroundColor: 'transparent',
+          "&:hover": {
+            backgroundColor: "transparent",
             color: colors.inverseInk,
           },
         },
       },
     }),
   },
-})
+});
 
 // Export colors for use in components
-export { colors }
+export { colors };
