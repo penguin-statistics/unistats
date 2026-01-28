@@ -1,5 +1,6 @@
 import { Card, Container, Title, SimpleGrid, Text, Group, Box, UnstyledButton } from '@mantine/core'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { colors } from '../lib/theme'
 
 interface Topic {
@@ -13,20 +14,21 @@ const topics: Topic[] = [
   {
     id: '1',
     slug: 'drop-rates',
-    name: 'Drop Rates',
-    description: 'Stage drop rate statistics',
+    name: 'drop-rates',
+    description: 'drop-rates',
   },
   {
     id: '2',
     slug: 'gacha',
-    name: 'Gacha',
-    description: 'Gacha pull statistics',
+    name: 'gacha',
+    description: 'gacha',
   },
 ]
 
 export function TopicSelectPage() {
   const navigate = useNavigate()
   const { gameSlug, serverSlug } = useParams()
+  const { t } = useTranslation()
 
   const handleTopicSelect = (topicSlug: string) => {
     navigate(`/${gameSlug}/${serverSlug}/${topicSlug}`)
@@ -42,10 +44,10 @@ export function TopicSelectPage() {
       {/* Tech-deco header */}
       <Group gap="sm" mb="xs">
         <Box style={{ width: 4, height: 32, backgroundColor: colors.electricYellow }} />
-        <Title order={1} c={colors.primaryInk} fw={700}>Select Topic</Title>
+        <Title order={1} c={colors.primaryInk} fw={700}>{t('topic-select-title')}</Title>
       </Group>
       <Text size="xs" c={colors.secondaryLabel} tt="uppercase" mb="xl" style={{ letterSpacing: '0.1em' }}>
-        //REF:TOPIC-SELECT-01
+        {t('topic-select-ref-code')}
       </Text>
 
       <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }}>
@@ -86,9 +88,9 @@ export function TopicSelectPage() {
               </Text>
 
               <Title order={4} mb="xs" c={colors.primaryInk} fw={700}>
-                {topic.name}
+                {t(`topics-${topic.name}-name`)}
               </Title>
-              <Text size="sm" c={colors.secondaryLabel}>{topic.description}</Text>
+              <Text size="sm" c={colors.secondaryLabel}>{t(`topics-${topic.description}-description`)}</Text>
 
               {/* Arrow indicator */}
               <Text

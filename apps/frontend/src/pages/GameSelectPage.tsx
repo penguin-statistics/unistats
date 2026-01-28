@@ -35,7 +35,7 @@ const games: Game[] = [
 
 export function GameSelectPage() {
   const navigate = useNavigate()
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const isZh = i18n.language.startsWith('zh')
 
   const handleServerSelect = (gameSlug: string, serverSlug: string) => {
@@ -47,10 +47,10 @@ export function GameSelectPage() {
       {/* Tech-deco header */}
       <Group gap="sm" mb="xs">
         <Box style={{ width: 4, height: 32, backgroundColor: colors.electricYellow }} />
-        <Title order={1} c={colors.primaryInk} fw={700}>Select Game</Title>
+        <Title order={1} c={colors.primaryInk} fw={700}>{t('game-select-title')}</Title>
       </Group>
       <Text size="xs" c={colors.secondaryLabel} tt="uppercase" mb="xl" style={{ letterSpacing: '0.1em' }}>
-        //REF:GAME-SELECT-01
+        {t('game-select-ref-code')}
       </Text>
 
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
@@ -96,7 +96,7 @@ export function GameSelectPage() {
             <Box style={{ height: 1, backgroundColor: colors.separatorGray, marginBottom: 16 }} />
 
             <Text size="xs" c={colors.secondaryLabel} tt="uppercase" mb="sm" fw={600}>
-              Select Server
+              {t('game-select-select-server')}
             </Text>
 
             <Group gap="md">

@@ -1,6 +1,8 @@
 import { AppShell, Group, Title, Text, Box } from '@mantine/core'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { UserButton } from './UserButton'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { colors } from '../lib/theme'
 
 interface AppLayoutProps {
@@ -8,6 +10,8 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
+  const { t } = useTranslation()
+
   return (
     <AppShell
       header={{ height: 60 }}
@@ -44,14 +48,17 @@ export function AppLayout({ children }: AppLayoutProps) {
                 }}
               />
               <Title order={3} c={colors.inverseInk} fw={700}>
-                Penguin Unistats
+                {t('header-title')}
               </Title>
               <Text size="xs" c={colors.secondaryLabel} tt="uppercase" style={{ letterSpacing: '0.1em' }}>
-                //DATA
+                {t('header-subtitle')}
               </Text>
             </Group>
           </Link>
-          <UserButton />
+          <Group gap="md">
+            <LanguageSwitcher />
+            <UserButton />
+          </Group>
         </Group>
       </AppShell.Header>
       <AppShell.Main>{children}</AppShell.Main>

@@ -1,5 +1,6 @@
 import { Box, Text, UnstyledButton } from "@mantine/core";
 import clsx from "clsx";
+import { useState } from "react";
 import topographyPattern from "../assets/topography-masked.svg";
 import { colors } from "../lib/theme";
 
@@ -22,14 +23,31 @@ export function TechButton({
   className,
   style,
 }: TechButtonProps) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [isActive, setIsActive] = useState(false);
+
   return (
     <UnstyledButton
       onClick={onClick}
       disabled={disabled || loading}
-      className={clsx("relative inline-flex items-center justify-end gap-3 h-10 min-w-45 rounded-full overflow-hidden transition-all", className)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        setIsActive(false);
+      }}
+      onMouseDown={() => setIsActive(true)}
+      onMouseUp={() => setIsActive(false)}
+      className={clsx("relative inline-flex items-center justify-end gap-3 h-10 min-w-45 rounded-full overflow-hidden transition-all duration-150", className)}
       style={{
-        backgroundColor: colors.electricYellow,
-        boxShadow: `0 4px 2px 0 ${colors.primaryInk}33`,
+        backgroundColor: isActive
+          ? '#E0D324'
+          : isHovered
+            ? '#FFED4E'
+            : colors.electricYellow,
+        boxShadow: isActive
+          ? `0 2px 1px 0 ${colors.primaryInk}33`
+          : `0 4px 2px 0 ${colors.primaryInk}33`,
+        transform: isActive ? 'translateY(2px)' : 'translateY(0)',
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.6 : 1,
         ...style,
