@@ -1,162 +1,247 @@
-# Design
+# Agent Guidelines
 
-## 1. Overview & Core Philosophy
-The UI design language is characterized by a futuristic, tactical, and clean aesthetic, often seen in high-end sci-fi strategy or RPG games. It balances utilitarian data display with stylized technological ornamentation.
+## Quick Reference
 
-**Key Principles:**
-*   **Clarity & Hierarchy:** Data is presented clearly with dramatic size contrasts for emphasis.
-*   **Geometric Brutalism:** The use of repeating geometric shapes, sharp angles, and technical wireframes.
-*   **Tech-Deco:** The layout is heavily accented with non-functional technical decorations (barcodes, alphanumeric strings, crosshairs, dashed lines) to enhance the futuristic feel.
-*   **High Contrast Accents:** A largely monochrome base is sharply contrasted with a vibrant electric yellow for active states and primary actions.
+### Commands
 
----
+```bash
+# Development
+pnpm --filter frontend dev          # Start frontend (Vite)
+pnpm --filter backend dev           # Start backend (tsx watch)
 
-## 2. Color System
+# Build
+pnpm --filter frontend build        # Build frontend for production
+pnpm --filter backend build         # Compile backend TypeScript
 
-The palette is strictly controlled, relying on shades of gray with specific functional accent colors.
+# Linting & Type Checking
+pnpm lint                           # Lint entire monorepo
+pnpm lint:fix                       # Auto-fix lint issues
+pnpm typecheck                      # Type check entire monorepo
 
-| Role | Color Name | Hex Code / Description | Usage |
-| :--- | :--- | :--- | :--- |
-| **Backgrounds** | Tech Gray Light | ~`#EBEBEB` or `#F0F0F0` | Main canvas background, card backgrounds. |
-| | Tech Gray Dark | ~`#222222` or `#333333` | Modals, navigation bars, overlays. |
-| **Text & Icons** | Primary Ink | ~`#2A2A2A` or `#333333` | Main headers, body text, data values on light backgrounds. |
-| | Secondary Label | ~`#888888` or `#999999` | Sub-labels, descriptive text, inactive states. |
-| | Inverse Ink | `#FFFFFF` (White) | Text and icons sitting on dark or yellow backgrounds. |
-| **Accents** | **Electric Yellow** | ~`#F7E929` | **Primary Action Color.** Active buttons, highlights, selected tabs, important confirmations. |
-| | Growth Green | ~`#A8E03F` or `#BFFF00` | Positive stat changes, level increases (e.g., the "+0"). |
-| **Utility** | Separator Gray | ~`#CCCCCC` | Thin dividing lines, inactive slider tracks, button outlines. |
+# Database (backend)
+pnpm --filter backend db:generate   # Generate Drizzle migrations
+pnpm --filter backend db:migrate    # Run migrations
+pnpm --filter backend db:studio     # Open Drizzle Studio
 
----
+# Docker services
+docker compose up -d                # Start PostgreSQL, Redis, ClickHouse
+```
 
-## 3. Typography & Hierarchy
+### Testing
 
-The typeface is a clean, modern, neo-grotesque sans-serif. It must be highly legible in both English and CJK characters.
+No test framework is currently configured. When adding tests, use Vitest:
 
-*   **Weights:** Primarily uses Bold/Heavy for values and headers, and Regular/Medium for labels.
-*   **Styling:** Text is almost always flat color. No gradients or heavy shadows on text.
+```bash
+# Run all tests
+pnpm --filter <app> test
 
-**Hierarchy Scale (Estimated):**
+# Run single test file
+pnpm --filter <app> vitest run src/path/to/file.test.ts
 
-1.  **Hero Data (XXL):** Used for critical numbers (e.g., Level "80", Brain "40"). *Approx. 72pt+.*
-2.  **Primary Header (XL):** Section titles (e.g., "熔铸火焰"). Bold weight. *Approx. 36-48pt.*
-3.  **Secondary Header (L):** Sub-sections (e.g., "等级提升"). Bold weight. *Approx. 24-30pt.*
-4.  **Standard Value (M):** Data points (e.g., "490" Attack). Bold weight. *Approx. 20-24pt.*
-5.  **Body/Label (S):** Standard labels (e.g., "EXP", "基础攻击力"). Regular/Medium weight. *Approx. 16-18pt.*
-6.  **Tech-Deco Microtext (XS):** Decorative strings (e.g., "REF:32-C-801", "//----"). Uppercase, often slightly tracked out. *Approx. 10-12pt.*
+# Run tests matching pattern
+pnpm --filter <app> vitest run -t "test name pattern"
+```
 
 ---
 
-## 4. Iconography & Graphic Elements
+## Project Structure
 
-Icons and graphics are flat, geometric, and 2D.
-
-**Functional Icons:**
-*   **Style:** Solid shapes without internal detail outlines (silhouettes).
-*   **Examples:** Sword (crossed), Checkmark (thick, inside a circle), Navigation icons (monitor, speaker, sliders).
-*   **State:** Icons are usually dark gray on light backgrounds, or white when on dark/active backgrounds.
-
-**Decorative Graphics (Tech-Deco):**
-*   *Crucial for replication.* These elements must be sprinkled throughout the layout.
-*   **Wireframes:** Geometric representations (e.g., the brain in Image 5).
-*   **Brutalist Shapes:** Repeating abstract geometric patterns (e.g., the triangles in Image 0).
-*   **Data Noise:** Barcodes, crosshairs (+), small chevrons (>>), dashed lines, and meaningless technical reference numbers.
-*   **Textures:** Backgrounds rarely have flat fills. They feature subtle textures like:
-    *   Faint topographical contour lines (Images 2, 3, 4).
-    *   Diagonal striping (Image 6 navigation bar).
-    *   Subtle digital noise/grain.
+```
+penguin-unistats/
+├── apps/
+│   ├── frontend/          # React 19 + Vite 7 + Mantine 8 + Tailwind v4
+│   └── backend/           # Hono + oRPC + Drizzle ORM + better-auth
+├── packages/              # Shared packages (currently empty)
+├── eslint.config.js       # ESLint v9 flat config
+├── tsconfig.json          # Root TypeScript config
+└── docker-compose.yml     # PostgreSQL, Redis, ClickHouse
+```
 
 ---
 
-## 5. Components & UI Elements
+## Code Style
 
-### 5.1 Buttons & Toggles
+### TypeScript
 
-**Stadium/Lozenge Buttons (Primary Actions):**
-*   **Shape:** Fully rounded ends (stadium shape).
-*   **Inactive State:** Light gray fill (~`#EBEBEB`), thin darker gray outline (~`#CCCCCC`), dark gray text.
-*   **Active/Primary State:** Electric Yellow fill. Dark gray text.
-    *   *Crucial Detail:* Active yellow buttons often feature a **double border effect**—the solid yellow button features a slightly lighter yellow internal stroke, or a very thin external yellow ring, giving it a "glowing" edge impression.
-*   **Iconography:** Often contain a circular icon on the right side (e.g., checkmark, refresh symbol).
+- **Strict mode enabled** with `noUncheckedIndexedAccess: true`
+- Use `verbatimModuleSyntax: true` - explicit `import type` for type-only imports
+- Prefer `interface` over `type` for object shapes
+- Use `as const` for readonly config objects
+- Always define return types for exported functions
 
-**Secondary Buttons:**
-*   **Shape:** Rounded rectangles (smaller corner radius than stadium buttons).
-*   **Style:** Light gray fill, dark text (e.g., "一键填充" in Image 2).
+### Imports
 
-**Sliders (Image 3):**
-*   **Track:** Extremely thin gray line (~1px).
-*   **Handle:** A small, solid circle at the end of the active progress line. Minimalist.
+Order imports as follows (separated by blank lines):
 
-### 5.2 Cards & Containers
+```typescript
+// 1. Node.js built-ins
+import * as path from "node:path";
 
-**Selection Cards (Image 2):**
-*   **Shape:** Square with slightly rounded corners.
-*   **Background:** Light gray with subtle topographical texture.
-*   **Content:** Central large crosshair (+) icon. Top left small decorative elements.
+// 2. External packages
+import { z } from "zod";
+import { Box, Text } from "@mantine/core";
 
-**Navigation Bar (Image 6):**
-*   **Background:** Dark gray with strong diagonal stripe texture.
-*   **Active Tab Highlights:** The active tab is indicated by a bright yellow shape that physically **breaks the upper boundary** of the navigation bar, creating a unique silhouette.
+// 3. Icons (unplugin-icons)
+import TdesignArrowRight from "~icons/tdesign/arrow-right";
 
-### 5.3 Modals (Image 7)
+// 4. Local imports
+import { config } from "./config";
+import { colors } from "../lib/theme";
+```
 
-*   **Overlay:** Dark, semi-transparent backdrop.
-*   **Container:** Solid dark gray rectangular container.
-*   **Header:** Clear title top-left ("// 信物兑换"). Close 'X' top-right.
-*   **Structure:** Content is divided by thin vertical or horizontal lines. Flow is indicated by large, thick chevrons (»).
-*   **Footer:** Action buttons are bottom-right aligned.
+### Naming Conventions
+
+| Type | Convention | Example |
+|------|------------|---------|
+| Components | PascalCase | `TechButton`, `GameSelectPage` |
+| Functions | camelCase | `getUserById`, `handleClick` |
+| Constants | camelCase or SCREAMING_SNAKE | `config`, `MAX_RETRIES` |
+| Types/Interfaces | PascalCase | `UserProfile`, `Config` |
+| Files (components) | PascalCase.tsx | `TechButton.tsx` |
+| Files (utilities) | camelCase.ts | `auth-client.ts` |
+| DB tables | snake_case | `user_game_preference` |
+| DB columns | snake_case | `created_at`, `user_id` |
+
+### React Components
+
+```typescript
+// Props interface above component
+interface ComponentProps {
+  children: React.ReactNode;
+  onClick?: () => void;
+}
+
+// Named export for components
+export function ComponentName({ children, onClick }: ComponentProps) {
+  // Hooks at the top
+  const [state, setState] = useState(false);
+  const { t } = useTranslation();
+
+  // Event handlers
+  const handleClick = () => { /* ... */ };
+
+  return (
+    <Box className="flex items-center gap-2">
+      {children}
+    </Box>
+  );
+}
+```
+
+### Error Handling
+
+```typescript
+// Frontend: useState pattern
+const [loading, setLoading] = useState(false);
+const [error, setError] = useState<string | null>(null);
+
+try {
+  setLoading(true);
+  setError(null);
+  const result = await apiCall();
+} catch (err) {
+  setError(err instanceof Error ? err.message : "Unknown error");
+} finally {
+  setLoading(false);
+}
+
+// Backend: Zod for validation
+const schema = z.object({
+  email: z.string().email(),
+  age: z.number().min(0),
+});
+const data = schema.parse(input); // Throws ZodError on invalid input
+```
+
+### Backend Patterns
+
+```typescript
+// Config: Zod schema + structured export
+const envSchema = z.object({
+  PORT: z.string().default("3000").transform(Number),
+  DATABASE_URL: z.url(),
+});
+const env = envSchema.parse(process.env);
+export const config = { port: env.PORT } as const;
+
+// oRPC handlers
+import { os } from "@orpc/server";
+export const getUser = os.input(z.object({ id: z.string() })).handler(async ({ input }) => {
+  return await db.query.user.findFirst({ where: eq(user.id, input.id) });
+});
+
+// Drizzle schema
+export const user = pgTable("user", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  createdAt: timestamp("created_at").notNull(),
+});
+```
 
 ---
 
-## 6. Tailwind CSS Usage
+## Styling
 
-This project uses **Tailwind CSS v4** for styling. Custom theme colors are defined in `apps/frontend/src/index.css`.
+### Tailwind CSS v4 + Mantine Hybrid
 
-### Custom Colors
+- **Tailwind** for layout, spacing, and simple styling
+- **Mantine** for complex components (Modal, Tabs, Menu, Forms)
+- Custom colors defined in `apps/frontend/src/index.css`
 
-Use these Tailwind color utilities for the design system:
+### Design System Colors
 
-| Tailwind Class | CSS Variable | Usage |
-| :--- | :--- | :--- |
-| `bg-tech-gray-light` | `--color-tech-gray-light` | Main canvas, card backgrounds |
-| `bg-tech-gray-dark` | `--color-tech-gray-dark` | Modals, navigation, overlays |
-| `text-primary-ink` | `--color-primary-ink` | Main text on light backgrounds |
-| `text-secondary-label` | `--color-secondary-label` | Sub-labels, inactive states |
-| `text-inverse-ink` | `--color-inverse-ink` | Text on dark/yellow backgrounds |
-| `bg-electric-yellow` | `--color-electric-yellow` | Primary action buttons, highlights |
-| `hover:bg-electric-yellow-hover` | `--color-electric-yellow-hover` | Button hover states |
-| `bg-growth-green` | `--color-growth-green` | Success states, positive changes |
-| `border-separator-gray` | `--color-separator-gray` | Dividers, borders |
-| `text-error` | `--color-error` | Error messages |
+| Tailwind Class | Usage |
+|----------------|-------|
+| `bg-tech-gray-light` | Main canvas, card backgrounds |
+| `bg-tech-gray-dark` | Modals, navigation, overlays |
+| `text-primary-ink` | Main text on light backgrounds |
+| `text-secondary-label` | Sub-labels, inactive states |
+| `text-inverse-ink` | Text on dark/yellow backgrounds |
+| `bg-electric-yellow` | Primary action buttons, highlights |
+| `bg-growth-green` | Success states, positive changes |
+| `border-separator-gray` | Dividers, borders |
 
-### Styling Guidelines
+### Common Patterns
 
-1. **Prefer Tailwind classes over inline styles** - Use utility classes for all styling
-2. **Use custom colors** - Always use the design system colors via Tailwind utilities
-3. **Mantine + Tailwind** - Use Mantine for complex components (Modal, Menu, Tabs), apply Tailwind for layout and simple styling
-4. **Common patterns:**
-   ```tsx
-   // Stadium button shape
-   className="rounded-full"
+```tsx
+// Stadium button shape
+className="rounded-full"
 
-   // Tech-deco reference codes
-   className="text-xs text-secondary-label uppercase tracking-wider"
+// Tech-deco reference codes
+className="text-xs text-secondary-label uppercase tracking-wider"
 
-   // Yellow accent bar
-   className="w-1 h-8 bg-electric-yellow"
+// Yellow accent bar
+className="w-1 h-8 bg-electric-yellow"
 
-   // Card with separator border
-   className="bg-tech-gray-light border border-separator-gray"
-   ```
+// Card with border
+className="bg-tech-gray-light border border-separator-gray"
+```
 
-5. **Responsive design** - Use Tailwind breakpoint prefixes: `sm:`, `md:`, `lg:`
+### Internationalization
+
+```typescript
+const { t, i18n } = useTranslation();
+const isZh = i18n.language.startsWith("zh");
+
+// Translation keys use kebab-case with prefixes
+{t("game-select-title")}
+{t("auth-sign-in")}
+```
 
 ---
 
-## 7. Layout & Spacing
+## Design Philosophy
 
-*   **Grid:** The design relies on a strict grid structure (likely 8pt base).
-*   **Alignment:**
-    *   Labels and headers are predominantly **Left-Aligned**.
-    *   Buttons and their internal text are **Center-Aligned**.
-*   **Separators:** Sections are frequently divided by very thin, solid horizontal gray lines that span the width of the container (e.g., Image 0, Image 1).
-*   **Padding:** Spacing is "airy" but controlled. Data blocks (Label + Value) are kept grouped tightly, with larger spacing between distinct groups.
+The UI follows a **futuristic, tactical, tech-deco aesthetic**:
+
+- **Clarity & Hierarchy**: Dramatic size contrasts for emphasis
+- **Geometric Brutalism**: Sharp angles, repeating shapes, wireframes
+- **Tech-Deco**: Decorative barcodes, crosshairs, dashed lines, reference codes
+- **High Contrast**: Monochrome base with electric yellow accents
+
+### Key Visual Elements
+
+- **Stadium buttons**: `rounded-full` with yellow fill and inner border effect
+- **Tech microtext**: `text-xs uppercase tracking-wider` for decorative codes
+- **Separators**: Thin gray horizontal lines between sections
+- **Topography textures**: Subtle background patterns on cards
