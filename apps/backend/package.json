@@ -17,7 +17,7 @@
     "@better-auth/passkey": "^1.4.15",
     "@clickhouse/client": "^1.16.0",
     "@hono/node-server": "^1.19.9",
-    "@orpc/client": "^1.13.4",
+    "@orpc/client": "^1.13.6",
     "@orpc/openapi": "^1.13.4",
     "@orpc/server": "^1.13.4",
     "@orpc/zod": "^1.13.4",
