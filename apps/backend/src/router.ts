@@ -1,11 +1,11 @@
-import { os } from '@orpc/server'
+import { os } from "@orpc/server";
 
 export const health = os.handler(() => {
-  return { status: 'ok' }
-})
+  return { status: "ok" };
+});
 
 export const router = {
   health,
-}
+};
 
-export type Router = typeof router
+export type Router = typeof router;

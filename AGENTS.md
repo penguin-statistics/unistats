@@ -14,10 +14,16 @@ pnpm --filter backend dev           # Start backend (tsx watch, http://localhost
 # Build
 pnpm --filter backend build         # Compile backend TypeScript
 
-# Linting & Type Checking
-pnpm lint                           # Lint entire monorepo
+# Linting & Formatting (oxlint + oxfmt)
+pnpm lint                           # Lint with oxlint
 pnpm lint:fix                       # Auto-fix lint issues
+pnpm fmt                            # Format with oxfmt
+pnpm fmt:check                      # Check formatting (CI)
 pnpm typecheck                      # Type check entire monorepo
+
+# Testing
+pnpm --filter backend test          # Run vitest
+pnpm --filter backend test:watch    # Run vitest in watch mode
 
 # Database
 pnpm --filter backend db:generate   # Generate Drizzle migrations
@@ -28,7 +34,7 @@ pnpm --filter backend db:studio     # Open Drizzle Studio
 docker compose up -d                # PostgreSQL :23010, Redis :23011, ClickHouse :23012/:23013
 ```
 
-No test framework configured yet. When adding tests, use Vitest.
+Pre-commit hooks (husky + lint-staged) auto-run oxlint and oxfmt on staged files.
 
 ---
 
@@ -50,19 +56,20 @@ packages/        Shared packages (currently empty)
 
 ### Key Files
 
-| File | Purpose |
-|------|---------|
-| `src/index.ts` | Hono server: CORS middleware, auth routes, oRPC handler, OpenAPI docs |
-| `src/config.ts` | Zod-validated env config, structured as `config.database`, `config.auth`, `config.clickhouse` |
-| `src/auth.ts` | better-auth setup: email/password, OAuth (Google/GitHub conditional), passkey, anonymous, rate limiting |
-| `src/router.ts` | oRPC router definition (expand handlers here) |
-| `src/db/index.ts` | Drizzle + postgres.js client |
-| `src/db/schema.ts` | All tables: auth tables (user, session, account, verification, passkey) + domain tables (game, game_server, user_game_preference) |
-| `src/db/clickhouse.ts` | Optional ClickHouse client for time-series analytics (observations table with materialized view) |
+| File                   | Purpose                                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`         | Hono server: CORS middleware, auth routes, oRPC handler, OpenAPI docs                                                             |
+| `src/config.ts`        | Zod-validated env config, structured as `config.database`, `config.auth`, `config.clickhouse`                                     |
+| `src/auth.ts`          | better-auth setup: email/password, OAuth (Google/GitHub conditional), passkey, anonymous, rate limiting                           |
+| `src/router.ts`        | oRPC router definition (expand handlers here)                                                                                     |
+| `src/db/index.ts`      | Drizzle + postgres.js client                                                                                                      |
+| `src/db/schema.ts`     | All tables: auth tables (user, session, account, verification, passkey) + domain tables (game, game_server, user_game_preference) |
+| `src/db/clickhouse.ts` | Optional ClickHouse client for time-series analytics (observations table with materialized view)                                  |
 
 ### Environment Variables
 
 See `apps/backend/.env.example`:
+
 - `DATABASE_URL` — PostgreSQL connection string (required)
 - `BETTER_AUTH_SECRET` — Auth secret, min 32 chars (required)
 - `PORT` — Server port (default: 3000)
@@ -97,12 +104,12 @@ import { config } from "./config";
 
 ### Naming Conventions
 
-| Type | Convention | Example |
-|------|------------|---------|
-| Types / Interfaces | PascalCase | `UserProfile`, `Config` |
-| Functions / variables | camelCase | `getUserById`, `handleClick` |
-| Files | kebab-case.ts | `auth-client.ts` |
-| DB tables & columns | snake_case | `user_game_preference`, `created_at` |
+| Type                  | Convention    | Example                              |
+| --------------------- | ------------- | ------------------------------------ |
+| Types / Interfaces    | PascalCase    | `UserProfile`, `Config`              |
+| Functions / variables | camelCase     | `getUserById`, `handleClick`         |
+| Files                 | kebab-case.ts | `auth-client.ts`                     |
+| DB tables & columns   | snake_case    | `user_game_preference`, `created_at` |
 
 ### Backend Patterns
 
