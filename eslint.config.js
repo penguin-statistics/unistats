@@ -15,6 +15,6 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ["node_modules/", "dist/", "**/*.js", "!eslint.config.js"],
+    ignores: ["node_modules/", "**/dist/", "**/*.js", "!eslint.config.js"],
   },
 );

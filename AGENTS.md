@@ -1,16 +1,17 @@
-# Agent Guidelines
+# CLAUDE.md
 
-## Quick Reference
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-### Commands
+## Commands
 
 ```bash
+# Node version (use fnm)
+fnm use                             # Reads .node-version (Node 25)
+
 # Development
-pnpm --filter frontend dev          # Start frontend (Vite)
-pnpm --filter backend dev           # Start backend (tsx watch)
+pnpm --filter backend dev           # Start backend (tsx watch, http://localhost:3000)
 
 # Build
-pnpm --filter frontend build        # Build frontend for production
 pnpm --filter backend build         # Compile backend TypeScript
 
 # Linting & Type Checking
@@ -18,44 +19,56 @@ pnpm lint                           # Lint entire monorepo
 pnpm lint:fix                       # Auto-fix lint issues
 pnpm typecheck                      # Type check entire monorepo
 
-# Database (backend)
+# Database
 pnpm --filter backend db:generate   # Generate Drizzle migrations
 pnpm --filter backend db:migrate    # Run migrations
 pnpm --filter backend db:studio     # Open Drizzle Studio
 
-# Docker services
-docker compose up -d                # Start PostgreSQL, Redis, ClickHouse
+# Docker services (non-standard ports)
+docker compose up -d                # PostgreSQL :23010, Redis :23011, ClickHouse :23012/:23013
 ```
 
-### Testing
-
-No test framework is currently configured. When adding tests, use Vitest:
-
-```bash
-# Run all tests
-pnpm --filter <app> test
-
-# Run single test file
-pnpm --filter <app> vitest run src/path/to/file.test.ts
-
-# Run tests matching pattern
-pnpm --filter <app> vitest run -t "test name pattern"
-```
+No test framework configured yet. When adding tests, use Vitest.
 
 ---
 
-## Project Structure
+## Architecture
+
+pnpm monorepo (backend only for now):
 
 ```
-penguin-unistats/
-├── apps/
-│   ├── frontend/          # React 19 + Vite 7 + Mantine 8 + Tailwind v4
-│   └── backend/           # Hono + oRPC + Drizzle ORM + better-auth
-├── packages/              # Shared packages (currently empty)
-├── eslint.config.js       # ESLint v9 flat config
-├── tsconfig.json          # Root TypeScript config
-└── docker-compose.yml     # PostgreSQL, Redis, ClickHouse
+apps/backend/    Hono + oRPC + Drizzle ORM + better-auth
+packages/        Shared packages (currently empty)
 ```
+
+### API Endpoints
+
+- **Auth**: better-auth handler at `/api/auth/**`
+- **RPC**: oRPC router at `/api/*` — currently only a health endpoint (`src/router.ts`), type exported as `Router`
+- **API docs**: Auto-generated OpenAPI at `/docs` (Scalar UI)
+- **CORS**: Only allows `localhost` / `127.0.0.1` with credentials
+
+### Key Files
+
+| File | Purpose |
+|------|---------|
+| `src/index.ts` | Hono server: CORS middleware, auth routes, oRPC handler, OpenAPI docs |
+| `src/config.ts` | Zod-validated env config, structured as `config.database`, `config.auth`, `config.clickhouse` |
+| `src/auth.ts` | better-auth setup: email/password, OAuth (Google/GitHub conditional), passkey, anonymous, rate limiting |
+| `src/router.ts` | oRPC router definition (expand handlers here) |
+| `src/db/index.ts` | Drizzle + postgres.js client |
+| `src/db/schema.ts` | All tables: auth tables (user, session, account, verification, passkey) + domain tables (game, game_server, user_game_preference) |
+| `src/db/clickhouse.ts` | Optional ClickHouse client for time-series analytics (observations table with materialized view) |
+
+### Environment Variables
+
+See `apps/backend/.env.example`:
+- `DATABASE_URL` — PostgreSQL connection string (required)
+- `BETTER_AUTH_SECRET` — Auth secret, min 32 chars (required)
+- `PORT` — Server port (default: 3000)
+- `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` — Optional OAuth providers
+- `PASSKEY_RP_ID/NAME/ORIGIN` — WebAuthn config (defaults to localhost)
+- `CLICKHOUSE_URL/USER/PASSWORD/DATABASE` — Optional analytics store
 
 ---
 
@@ -63,15 +76,12 @@ penguin-unistats/
 
 ### TypeScript
 
-- **Strict mode enabled** with `noUncheckedIndexedAccess: true`
-- Use `verbatimModuleSyntax: true` - explicit `import type` for type-only imports
+- **Strict mode** with `noUncheckedIndexedAccess: true`
+- `verbatimModuleSyntax: true` — always use explicit `import type` for type-only imports
 - Prefer `interface` over `type` for object shapes
-- Use `as const` for readonly config objects
 - Always define return types for exported functions
 
-### Imports
-
-Order imports as follows (separated by blank lines):
+### Import Order
 
 ```typescript
 // 1. Node.js built-ins
@@ -79,169 +89,23 @@ import * as path from "node:path";
 
 // 2. External packages
 import { z } from "zod";
-import { Box, Text } from "@mantine/core";
+import { Hono } from "hono";
 
-// 3. Icons (unplugin-icons)
-import TdesignArrowRight from "~icons/tdesign/arrow-right";
-
-// 4. Local imports
+// 3. Local imports
 import { config } from "./config";
-import { colors } from "../lib/theme";
 ```
 
 ### Naming Conventions
 
 | Type | Convention | Example |
 |------|------------|---------|
-| Components | PascalCase | `TechButton`, `GameSelectPage` |
-| Functions | camelCase | `getUserById`, `handleClick` |
-| Constants | camelCase or SCREAMING_SNAKE | `config`, `MAX_RETRIES` |
-| Types/Interfaces | PascalCase | `UserProfile`, `Config` |
-| Files (components) | PascalCase.tsx | `TechButton.tsx` |
-| Files (utilities) | camelCase.ts | `auth-client.ts` |
-| DB tables | snake_case | `user_game_preference` |
-| DB columns | snake_case | `created_at`, `user_id` |
-
-### React Components
-
-```typescript
-// Props interface above component
-interface ComponentProps {
-  children: React.ReactNode;
-  onClick?: () => void;
-}
-
-// Named export for components
-export function ComponentName({ children, onClick }: ComponentProps) {
-  // Hooks at the top
-  const [state, setState] = useState(false);
-  const { t } = useTranslation();
-
-  // Event handlers
-  const handleClick = () => { /* ... */ };
-
-  return (
-    <Box className="flex items-center gap-2">
-      {children}
-    </Box>
-  );
-}
-```
-
-### Error Handling
-
-```typescript
-// Frontend: useState pattern
-const [loading, setLoading] = useState(false);
-const [error, setError] = useState<string | null>(null);
-
-try {
-  setLoading(true);
-  setError(null);
-  const result = await apiCall();
-} catch (err) {
-  setError(err instanceof Error ? err.message : "Unknown error");
-} finally {
-  setLoading(false);
-}
-
-// Backend: Zod for validation
-const schema = z.object({
-  email: z.string().email(),
-  age: z.number().min(0),
-});
-const data = schema.parse(input); // Throws ZodError on invalid input
-```
+| Types / Interfaces | PascalCase | `UserProfile`, `Config` |
+| Functions / variables | camelCase | `getUserById`, `handleClick` |
+| Files | kebab-case.ts | `auth-client.ts` |
+| DB tables & columns | snake_case | `user_game_preference`, `created_at` |
 
 ### Backend Patterns
 
-```typescript
-// Config: Zod schema + structured export
-const envSchema = z.object({
-  PORT: z.string().default("3000").transform(Number),
-  DATABASE_URL: z.url(),
-});
-const env = envSchema.parse(process.env);
-export const config = { port: env.PORT } as const;
-
-// oRPC handlers
-import { os } from "@orpc/server";
-export const getUser = os.input(z.object({ id: z.string() })).handler(async ({ input }) => {
-  return await db.query.user.findFirst({ where: eq(user.id, input.id) });
-});
-
-// Drizzle schema
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  email: text("email").notNull().unique(),
-  createdAt: timestamp("created_at").notNull(),
-});
-```
-
----
-
-## Styling
-
-### Tailwind CSS v4 + Mantine Hybrid
-
-- **Tailwind** for layout, spacing, and simple styling
-- **Mantine** for complex components (Modal, Tabs, Menu, Forms)
-- Custom colors defined in `apps/frontend/src/index.css`
-
-### Design System Colors
-
-| Tailwind Class | Usage |
-|----------------|-------|
-| `bg-tech-gray-light` | Main canvas, card backgrounds |
-| `bg-tech-gray-dark` | Modals, navigation, overlays |
-| `text-primary-ink` | Main text on light backgrounds |
-| `text-secondary-label` | Sub-labels, inactive states |
-| `text-inverse-ink` | Text on dark/yellow backgrounds |
-| `bg-electric-yellow` | Primary action buttons, highlights |
-| `bg-growth-green` | Success states, positive changes |
-| `border-separator-gray` | Dividers, borders |
-
-### Common Patterns
-
-```tsx
-// Stadium button shape
-className="rounded-full"
-
-// Tech-deco reference codes
-className="text-xs text-secondary-label uppercase tracking-wider"
-
-// Yellow accent bar
-className="w-1 h-8 bg-electric-yellow"
-
-// Card with border
-className="bg-tech-gray-light border border-separator-gray"
-```
-
-### Internationalization
-
-```typescript
-const { t, i18n } = useTranslation();
-const isZh = i18n.language.startsWith("zh");
-
-// Translation keys use kebab-case with prefixes
-{t("game-select-title")}
-{t("auth-sign-in")}
-```
-
----
-
-## Design Philosophy
-
-The UI follows a **futuristic, tactical, tech-deco aesthetic**:
-
-- **Clarity & Hierarchy**: Dramatic size contrasts for emphasis
-- **Geometric Brutalism**: Sharp angles, repeating shapes, wireframes
-- **Tech-Deco**: Decorative barcodes, crosshairs, dashed lines, reference codes
-- **High Contrast**: Monochrome base with electric yellow accents
-
-### Key Visual Elements
-
-- **Stadium buttons**: `rounded-full` with yellow fill and inner border effect
-- **Tech microtext**: `text-xs uppercase tracking-wider` for decorative codes
-- **Separators**: Thin gray horizontal lines between sections
-- **Topography textures**: Subtle background patterns on cards
+- Config: Zod schema → `envSchema.parse(process.env)` → structured `config` object
+- oRPC handlers: `os.input(zodSchema).handler(async ({ input }) => { ... })`
+- Drizzle schema in `src/db/schema.ts`, migrations via drizzle-kit
